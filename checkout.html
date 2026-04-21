@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Checkout</title>
+
+<style>
+body {
+  background:#000;
+  color:#fff;
+  font-family:Arial;
+  padding:20px;
+}
+
+h1 {
+  text-align:center;
+  margin-bottom:30px;
+}
+
+.order {
+  max-width:500px;
+  margin:auto;
+  border:1px solid #333;
+  padding:20px;
+}
+
+input {
+  width:100%;
+  padding:10px;
+  margin-bottom:15px;
+  background:#111;
+  border:1px solid #333;
+  color:#fff;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  background:#fff;
+  color:#000;
+  border:none;
+  cursor:pointer;
+}
+
+.item {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.total {
+  margin-top:15px;
+  font-size:18px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Checkout</h1>
+
+<div class="order">
+  <h3>Order Summary</h3>
+  <div id="items"></div>
+  <div class="total" id="total"></div>
+
+  <h3 style="margin-top:20px">Customer Info</h3>
+
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="text" id="address" placeholder="Address">
+
+  <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let itemsDiv = document.getElementById("items");
+let totalDiv = document.getElementById("total");
+
+// عرض المنتجات
+let total = 0;
+
+cart.forEach(item => {
+  itemsDiv.innerHTML += `
+    <div class="item">
+      <span>${item.name} x ${item.qty}</span>
+      <span>${item.price * item.qty} EGP</span>
+    </div>
+  `;
+  total += item.price * item.qty;
+});
+
+totalDiv.innerHTML = "Total: " + total + " EGP";
+
+// إرسال الأوردر واتساب
+function placeOrder() {
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let address = document.getElementById("address").value;
+
+  if (!name || !phone || !address) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  let orderId = "TSC-" + Math.floor(Math.random() * 100000);
+  let itemsText = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.qty;
+    itemsText += `- ${item.name} x ${item.qty} = ${item.price * item.qty} EGP\n`;
+  });
+
+  let message =
+`NEW ORDER 🔥
+Order ID: ${orderId}
+
+Customer:
+Name: ${name}
+Phone: ${phone}
+Address: ${address}
+
+Order:
+${itemsText}
+
+Total: ${total} EGP`;
+
+  let myNumber = "201153571059"; // رقمك
+  let whatsappURL =
+    "https://wa.me/" + myNumber + "?text=" + encodeURIComponent(message);
+
+  localStorage.removeItem("cart");
+  window.location.href = whatsappURL;
+}
+</script>
+
+</body>
+</html>

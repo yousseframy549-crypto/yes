@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cart</title>
+
+<style>
+body {
+  background:#000;
+  color:#fff;
+  font-family:Arial, sans-serif;
+  padding:20px;
+}
+
+.back-btn {
+  background:none;
+  color:#fff;
+  border:1px solid #fff;
+  padding:8px 15px;
+  cursor:pointer;
+  margin-bottom:20px;
+}
+
+.back-btn:hover {
+  background:#fff;
+  color:#000;
+}
+
+.cart-item {
+  border-bottom:1px solid #333;
+  padding:15px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.controls button {
+  background:#222;
+  color:#fff;
+  border:1px solid #555;
+  padding:5px 10px;
+  cursor:pointer;
+  margin:0 3px;
+}
+
+.remove-btn {
+  background:red;
+  border:none;
+  padding:5px 10px;
+  cursor:pointer;
+}
+
+.clear-btn {
+  margin-top:20px;
+  background:#fff;
+  color:#000;
+  border:none;
+  padding:10px 20px;
+  cursor:pointer;
+}
+
+.total {
+  margin-top:20px;
+  font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<button class="back-btn" onclick="goBack()">⬅ Back</button>
+<h2>Your Cart</h2>
+
+<div id="cartItems"></div>
+<div class="total" id="total"></div>
+<button class="clear-btn" onclick="goCheckout()">Checkout</button>
+
+
+<script>
+function goBack() {
+  window.history.back();
+}
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+// لو المنتج مفيهوش quantity
+cart = cart.map(item => ({
+  ...item,
+  qty: item.qty || 1
+}));
+
+function renderCart() {
+  const cartItems = document.getElementById("cartItems");
+  const totalDiv = document.getElementById("total");
+  cartItems.innerHTML = "";
+
+  if (cart.length === 0) {
+    cartItems.innerHTML = "<p>Cart is empty</p>";
+    totalDiv.innerHTML = "";
+    return;
+  }
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    total += item.price * item.qty;
+
+    cartItems.innerHTML += `
+      <div class="cart-item">
+        <div>
+          <p>${item.name}</p>
+          <p>${item.price} EGP</p>
+        </div>
+
+        <div class="controls">
+          <button onclick="changeQty(${index}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${index}, 1)">+</button>
+          <button class="remove-btn" onclick="removeItem(${index})">✖</button>
+        </div>
+      </div>
+    `;
+  });
+
+  totalDiv.innerHTML = "Total: " + total + " EGP";
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function changeQty(index, change) {
+  cart[index].qty += change;
+  if (cart[index].qty < 1) cart[index].qty = 1;
+  renderCart();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  renderCart();
+}
+
+function clearCart() {
+  localStorage.removeItem("cart");
+  cart = [];
+  renderCart();
+}
+
+renderCart();
+function goCheckout() {
+  window.location.href = "checkout.html";
+}
+
+</script>
+
+</body>
+</html>
